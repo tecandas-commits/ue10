@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fake News Hunter EU</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --eu-blue: #003399;
+  --eu-blue-dark: #001f6b;
+  --eu-blue-mid: #0a1a4f;
+  --eu-yellow: #ffcc00;
+  --eu-yellow-dim: #c9a000;
+  --green: #00e676;
+  --red: #ff1744;
+  --white: #f0f4ff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--eu-blue);
+  color: var(--white);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── Stars background ── */
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.star {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--eu-yellow);
+  clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+  animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+  opacity: var(--o, 0.4);
+}
+@keyframes twinkle { to { opacity: 0.05; transform: scale(0.6); } }
+
+/* EU circle of stars */
+.eu-circle {
+  position: fixed;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Main wrapper ── */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* ── Header ── */
+.site-header {
+  text-align: center;
+  padding: 24px 0 16px;
+}
+.site-header h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2.2rem, 8vw, 3rem);
+  color: var(--eu-yellow);
+  letter-spacing: 2px;
+  line-height: 1;
+  text-shadow: 0 0 30px rgba(255,204,0,0.4);
+  animation: fadeDown .6s ease both;
+}
+.site-header .flag { font-size: 2rem; animation: fadeDown .4s ease both; }
+
+/* ── HUD ── */
+.hud {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 10px 24px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 999px;
+  border: 1px solid rgba(255,204,0,0.2);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  animation: fadeDown .7s ease both;
+}
+.hud span { color: var(--eu-yellow); }
+#timerBar {
+  width: 100%;
+  max-width: 440px;
+  height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  animation: fadeIn .5s ease both;
+}
+#timerFill {
+  height: 100%;
+  width: 100%;
+  background: var(--eu-yellow);
+  border-radius: 3px;
+  transition: width 1s linear, background .3s;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--eu-blue-mid);
+  border: 2px solid var(--eu-yellow);
+  border-radius: 20px;
+  padding: 32px 28px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--eu-yellow), transparent);
+}
+
+/* ── Intro screen ── */
+#introScreen { animation: fadeUp .6s ease both; }
+#introScreen h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.8rem;
+  color: var(--eu-yellow);
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+.how-to-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,204,0,0.1);
+}
+.how-to-item:last-of-type { border-bottom: none; }
+.how-to-icon { font-size: 1.6rem; min-width: 36px; text-align: center; }
+.how-to-text { font-size: 0.95rem; line-height: 1.5; color: #cdd8ff; }
+.how-to-text b { color: var(--white); }
+.intro-start-btn {
+  margin-top: 24px;
+  width: 100%;
+  padding: 16px;
+  background: var(--eu-yellow);
+  color: var(--eu-blue-dark);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 4px 20px rgba(255,204,0,0.4);
+}
+.intro-start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,204,0,0.5); }
+.intro-start-btn:active { transform: translateY(0); }
+
+/* ── Difficulty screen ── */
+#diffScreen { animation: fadeUp .5s ease both; }
+#diffScreen h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  color: var(--eu-yellow);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+#diffScreen .diff-sub {
+  text-align: center;
+  font-size: 0.82rem;
+  color: #6677aa;
+  margin-bottom: 20px;
+  letter-spacing: 1px;
+}
+.diff-btn {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: transform .15s, box-shadow .15s, border-color .2s;
+  position: relative;
+  overflow: hidden;
+}
+.diff-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.04);
+  opacity: 0;
+  transition: opacity .2s;
+}
+.diff-btn:hover::after { opacity: 1; }
+.diff-btn:hover { transform: translateX(5px); box-shadow: 0 6px 24px rgba(0,0,0,0.4); }
+.diff-easy   { background: linear-gradient(135deg, #004d1a, #006622); border-color: #00e676; }
+.diff-medium { background: linear-gradient(135deg, #7a4800, #a36000); border-color: #ffa500; }
+.diff-hard   { background: linear-gradient(135deg, #7a0000, #a30000); border-color: #ff1744; }
+.diff-insane { background: linear-gradient(135deg, #2a004d, #4a007a); border-color: #cc44ff; }
+.diff-icon { font-size: 2rem; min-width: 40px; text-align: center; }
+.diff-info { display: flex; flex-direction: column; gap: 2px; }
+.diff-name { font-size: 1.1rem; letter-spacing: 0.5px; }
+.diff-desc { font-size: 0.78rem; font-weight: 400; opacity: 0.75; }
+.diff-time-badge {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Menu screen ── */
+#menuScreen { animation: fadeUp .5s ease both; }
+#menuScreen h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  color: var(--eu-yellow);
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.topic-btn {
+  display: block;
+  width: 100%;
+  padding: 15px 20px;
+  margin-bottom: 12px;
+  background: rgba(255,204,0,0.08);
+  border: 1.5px solid rgba(255,204,0,0.3);
+  border-radius: 12px;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background .2s, border-color .2s, transform .15s;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.topic-btn:hover {
+  background: rgba(255,204,0,0.15);
+  border-color: var(--eu-yellow);
+  transform: translateX(4px);
+}
+.topic-btn .topic-icon { font-size: 1.5rem; }
+.topic-btn .topic-label { display: flex; flex-direction: column; }
+.topic-btn .topic-label small { font-weight: 300; font-size: 0.78rem; color: #8899cc; margin-top: 2px; }
+
+/* ── Game screen ── */
+#gameScreen { display: none; }
+#gameScreen.active { display: block; animation: fadeUp .4s ease both; }
+
+.question-counter {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #6677aa;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+#newsText {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--white);
+  min-height: 80px;
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+.answer-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.answer-btn {
+  padding: 16px 10px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.answer-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+.answer-btn:active { transform: translateY(0); }
+.trueBtn { background: var(--green); color: #002200; }
+.falseBtn { background: var(--red); color: #fff; }
+.answer-btn.disabled { opacity: 0.4; pointer-events: none; }
+
+/* ── Feedback overlay ── */
+.feedback-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.feedback-overlay.show { opacity: 1; animation: feedbackPop .5s ease; }
+.feedback-icon { font-size: 6rem; filter: drop-shadow(0 0 30px currentColor); }
+
+/* ── End screen ── */
+#endScreen { display: none; }
+#endScreen.active { display: block; animation: fadeUp .5s ease both; }
+.score-display {
+  text-align: center;
+  padding: 16px 0 20px;
+}
+.score-big {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 5rem;
+  color: var(--eu-yellow);
+  line-height: 1;
+  text-shadow: 0 0 40px rgba(255,204,0,0.5);
+}
+.score-label { font-size: 0.9rem; color: #6677aa; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+.score-message { font-size: 1.1rem; font-weight: 600; margin-top: 16px; color: #cdd8ff; }
+.end-btns { display: grid; gap: 10px; margin-top: 20px; }
+.end-btn {
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.2rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s;
+}
+.end-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+.btn-restart { background: var(--eu-yellow); color: var(--eu-blue-dark); }
+.btn-menu { background: rgba(255,204,0,0.1); border: 1.5px solid rgba(255,204,0,0.3); color: var(--white); }
+
+/* ── Flash overlay ── */
+#flashOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+}
+#flashOverlay.flash-green { animation: flashGreen .4s ease; }
+#flashOverlay.flash-red   { animation: flashRed   .4s ease; }
+
+/* ── Animations ── */
+@keyframes fadeDown {
+  from { opacity:0; transform: translateY(-16px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(20px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity:0; } to { opacity:1; }
+}
+@keyframes flashGreen {
+  0%   { opacity:0; background:rgba(0,230,118,0); }
+  30%  { opacity:1; background:rgba(0,230,118,0.25); }
+  100% { opacity:0; background:rgba(0,230,118,0); }
+}
+@keyframes flashRed {
+  0%   { opacity:0; background:rgba(255,23,68,0); }
+  30%  { opacity:1; background:rgba(255,23,68,0.25); }
+  100% { opacity:0; background:rgba(255,23,68,0); }
+}
+@keyframes feedbackPop {
+  0%   { transform: scale(0.3); opacity:0; }
+  50%  { transform: scale(1.2); opacity:1; }
+  100% { transform: scale(1);   opacity:0; }
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)}
+  60%{transform:translateX(-5px)}
+  80%{transform:translateX(5px)}
+}
+.shake { animation: shake .4s ease; }
+
+/* stars pulse for correct */
+@keyframes starBurst {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.5); opacity:1; }
+  100% { transform: scale(1); opacity:0.4; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background stars -->
+<div class="stars" id="bgStars"></div>
+<div id="flashOverlay"></div>
+
+<!-- Feedback icons -->
+<div class="feedback-overlay" id="feedbackOverlay">
+  <span class="feedback-icon" id="feedbackIcon"></span>
+</div>
+
+<div class="wrapper">
+  <!-- Header -->
+  <div class="site-header">
+    <div class="flag">🇪🇺</div>
+    <h1>Fake News Hunter</h1>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <div>⭐ Puntos: <span id="score">0</span></div>
+    <div>⏱️ Tiempo: <span id="time">10</span>s</div>
+    <div id="diffBadge" style="display:none;">🎯 <span id="diffLabel"></span></div>
+  </div>
+  <div id="timerBar"><div id="timerFill"></div></div>
+
+  <!-- INTRO SCREEN -->
+  <div class="card" id="introScreen">
+    <h2>¿Cómo se juega?</h2>
+    <div class="how-to-item">
+      <div class="how-to-icon">📰</div>
+      <div class="how-to-text">Te aparecerán <b>titulares sobre Europa</b>. Debes decidir si son verdaderos o falsos.</div>
+    </div>
+    <div class="how-to-item">
+      <div class="how-to-icon">✅❌</div>
+      <div class="how-to-text">Pulsa <b>Verdadero</b> o <b>Falso</b> antes de que se acabe el tiempo.</div>
+    </div>
+    <div class="how-to-item">
+      <div class="how-to-icon">⚡</div>
+      <div class="how-to-text">Elige tu <b>dificultad</b>: desde 15 segundos (Fácil) hasta 3 segundos (Imposible).</div>
+    </div>
+    <div class="how-to-item">
+      <div class="how-to-icon">🎯</div>
+      <div class="how-to-text"><b>8 preguntas</b> por partida. ¡Consigue la máxima puntuación!</div>
+    </div>
+    <div class="how-to-item">
+      <div class="how-to-icon">🏆</div>
+      <div class="how-to-text">Cada acierto suma 1 punto. ¡Demuestra que eres un experto en noticias!</div>
+    </div>
+    <button class="intro-start-btn" onclick="showDiff()">¡EMPEZAR!</button>
+  </div>
+
+  <!-- DIFFICULTY SCREEN -->
+  <div class="card" id="diffScreen" style="display:none;">
+    <h3>Dificultad</h3>
+    <div class="diff-sub">ELIGE TU NIVEL</div>
+    <button class="diff-btn diff-easy" onclick="selectDiff('easy')">
+      <span class="diff-icon">🟢</span>
+      <span class="diff-info">
+        <span class="diff-name">Fácil</span>
+        <span class="diff-desc">Sin prisa, piensa bien</span>
+      </span>
+      <span class="diff-time-badge">15s</span>
+    </button>
+    <button class="diff-btn diff-medium" onclick="selectDiff('medium')">
+      <span class="diff-icon">🟠</span>
+      <span class="diff-info">
+        <span class="diff-name">Normal</span>
+        <span class="diff-desc">El ritmo clásico</span>
+      </span>
+      <span class="diff-time-badge">10s</span>
+    </button>
+    <button class="diff-btn diff-hard" onclick="selectDiff('hard')">
+      <span class="diff-icon">🔴</span>
+      <span class="diff-info">
+        <span class="diff-name">Difícil</span>
+        <span class="diff-desc">Decide rápido o pierde</span>
+      </span>
+      <span class="diff-time-badge">5s</span>
+    </button>
+    <button class="diff-btn diff-insane" onclick="selectDiff('insane')">
+      <span class="diff-icon">💀</span>
+      <span class="diff-info">
+        <span class="diff-name">Imposible</span>
+        <span class="diff-desc">¿Reflejos de acero?</span>
+      </span>
+      <span class="diff-time-badge">3s</span>
+    </button>
+  </div>
+
+  <!-- MENU SCREEN -->
+  <div class="card" id="menuScreen" style="display:none;">
+    <h3>Elige un tema</h3>
+    <button class="topic-btn" onclick="startGame('ciber')">
+      <span class="topic-icon">🔐</span>
+      <span class="topic-label">
+        Ciberseguridad
+        <small>Amenazas digitales, redes y datos</small>
+      </span>
+    </button>
+    <button class="topic-btn" onclick="startGame('inmig')">
+      <span class="topic-icon">🌍</span>
+      <span class="topic-label">
+        Inmigración
+        <small>Fronteras, asilo y política migratoria</small>
+      </span>
+    </button>
+    <button class="topic-btn" onclick="startGame('politica')">
+      <span class="topic-icon">🏛️</span>
+      <span class="topic-label">
+        Política
+        <small>Instituciones, leyes y democracia</small>
+      </span>
+    </button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="card" id="gameScreen">
+    <div class="question-counter">Pregunta <span id="qNum">1</span> de 8</div>
+    <p id="newsText"></p>
+    <div class="answer-btns">
+      <button class="answer-btn trueBtn" id="trueBtn" onclick="answer(true)">✅ Verdadero</button>
+      <button class="answer-btn falseBtn" id="falseBtn" onclick="answer(false)">❌ Falso</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div class="card" id="endScreen">
+    <div class="score-display">
+      <div class="score-big" id="finalScore">0</div>
+      <div class="score-label">de 8 puntos · <span id="finalDiff"></span></div>
+      <div class="score-message" id="scoreMsg"></div>
+    </div>
+    <div class="end-btns">
+      <button class="end-btn btn-restart" onclick="restartSameTopic()">🔄 Repetir tema</button>
+      <button class="end-btn btn-menu" onclick="goMenu()">🏠 Cambiar tema</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Audio Engine ──
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx;
+function getCtx() {
+  if (!ctx) ctx = new AudioCtx();
+  return ctx;
+}
+
+function playTone(freq, type, duration, vol=0.3, fadeOut=true) {
+  const ac = getCtx();
+  const osc = ac.createOscillator();
+  const gain = ac.createGain();
+  osc.connect(gain);
+  gain.connect(ac.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ac.currentTime);
+  gain.gain.setValueAtTime(vol, ac.currentTime);
+  if (fadeOut) gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+  osc.start();
+  osc.stop(ac.currentTime + duration);
+}
+
+function playCorrect() {
+  playTone(523, 'sine', 0.12, 0.25);
+  setTimeout(() => playTone(659, 'sine', 0.12, 0.25), 100);
+  setTimeout(() => playTone(784, 'sine', 0.2,  0.3),  200);
+}
+
+function playWrong() {
+  playTone(220, 'sawtooth', 0.15, 0.2);
+  setTimeout(() => playTone(180, 'sawtooth', 0.25, 0.2), 130);
+}
+
+function playTimeout() {
+  playTone(300, 'square', 0.1, 0.15);
+  setTimeout(() => playTone(250, 'square', 0.15, 0.15), 120);
+  setTimeout(() => playTone(200, 'square', 0.2,  0.2),  250);
+}
+
+function playStart() {
+  [0, 120, 240].forEach((delay, i) => {
+    const notes = [392, 494, 587];
+    setTimeout(() => playTone(notes[i], 'sine', 0.15, 0.2), delay);
+  });
+}
+
+function playGameOver(score) {
+  if (score >= 7) {
+    // fanfare
+    [0,150,300,500].forEach((d,i) => {
+      const n = [523,659,784,1047][i];
+      setTimeout(() => playTone(n, 'sine', 0.25, 0.25), d);
+    });
+  } else if (score >= 4) {
+    playTone(440, 'sine', 0.3, 0.25);
+    setTimeout(() => playTone(392, 'sine', 0.3, 0.25), 250);
+  } else {
+    playTone(330, 'triangle', 0.15, 0.2);
+    setTimeout(() => playTone(262, 'triangle', 0.4, 0.2), 200);
+  }
+}
+
+function playTick() {
+  playTone(880, 'square', 0.05, 0.05, false);
+}
+
+// ── Stars background ──
+(function(){
+  const container = document.getElementById('bgStars');
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --d:${2+Math.random()*4}s;
+      --o:${0.1+Math.random()*0.3};
+      transform:scale(${0.4+Math.random()*0.8});
+    `;
+    container.appendChild(s);
+  }
+})();
+
+// ── Game data ──
+const data = {
+ciber: [
+{texto:"La UE propone reforzar la ciberseguridad frente a nuevas amenazas digitales", real:true},
+{texto:"Bruselas estudia excluir proveedores como Huawei por riesgos de seguridad", real:true},
+{texto:"La UE impulsa cambios en la directiva NIS2", real:true},
+{texto:"Europa exige mayor control sobre ataques de ransomware", real:true},
+{texto:"La UE refuerza la seguridad de infraestructuras críticas digitales", real:true},
+{texto:"Se amplía la certificación de productos digitales seguros", real:true},
+{texto:"La UE impulsa formación en ciberseguridad", real:true},
+{texto:"Europa busca reducir riesgos en cadena tecnológica", real:true},
+{texto:"La UE mejora coordinación ante ciberataques", real:true},
+{texto:"Europa refuerza protección de datos digitales", real:true},
+{texto:"La UE trabaja en normas comunes de ciberseguridad", real:true},
+{texto:"Europa impulsa cooperación internacional en ciberdefensa", real:true},
+{texto:"Europa alerta del aumento de ciberataques", real:true},
+{texto:"La UE refuerza el papel de ENISA", real:true},
+{texto:"Europa promueve campañas de ciberseguridad", real:true},
+{texto:"La UE impulsa identidad digital segura", real:true},
+{texto:"Europa mejora respuesta ante crisis cibernéticas", real:true},
+{texto:"La UE desarrolla estrategias contra phishing", real:true},
+{texto:"Europa apuesta por resiliencia digital", real:true},
+{texto:"Bruselas trabaja en normas para empresas tech", real:true},
+{texto:"La UE refuerza seguridad en redes 5G", real:true},
+{texto:"Europa impulsa estándares de seguridad digital", real:true},
+{texto:"La UE estudia medidas contra ciberdelincuencia", real:true},
+{texto:"Europa mejora cooperación en seguridad digital", real:true},
+{texto:"La UE protege servicios esenciales online", real:true},
+{texto:"La UE prohíbe totalmente internet", real:false},
+{texto:"Europa obliga a usar una red social única", real:false},
+{texto:"La UE elimina WiFi público", real:false},
+{texto:"Europa prohíbe videojuegos online", real:false},
+{texto:"La UE controla todos los mensajes privados", real:false},
+{texto:"Europa limita uso de ordenadores personales", real:false},
+{texto:"La UE elimina plataformas digitales", real:false},
+{texto:"Europa bloquea apps de mensajería", real:false},
+{texto:"La UE impone horarios de internet", real:false},
+{texto:"Europa obliga compartir contraseñas", real:false},
+{texto:"La UE elimina comercio online", real:false},
+{texto:"Europa prohíbe redes sociales", real:false},
+{texto:"La UE controla emails privados", real:false},
+{texto:"Europa elimina streaming", real:false},
+{texto:"La UE limita uso de móviles", real:false},
+{texto:"Europa bloquea webs internacionales", real:false},
+{texto:"La UE prohíbe inteligencia artificial", real:false},
+{texto:"Europa impone navegador único", real:false},
+{texto:"La UE elimina videojuegos", real:false},
+{texto:"Europa controla apps móviles", real:false},
+{texto:"La UE prohíbe compras online", real:false},
+{texto:"Europa elimina internet rural", real:false},
+{texto:"La UE bloquea redes globales", real:false},
+{texto:"Europa limita emails diarios", real:false},
+{texto:"La UE controla contenido digital total", real:false}
+],
+inmig: [
+{texto:"La UE acuerda reubicar migrantes entre países miembros", real:true},
+{texto:"Europa aprueba fondos para gestionar migración", real:true},
+{texto:"La UE endurece política migratoria", real:true},
+{texto:"Bruselas estudia reformas en asilo", real:true},
+{texto:"La UE crea lista de países seguros", real:true},
+{texto:"Europa impulsa retornos más rápidos", real:true},
+{texto:"La UE debate solidaridad migratoria", real:true},
+{texto:"Bruselas advierte sobre medidas migratorias", real:true},
+{texto:"La UE plantea centros de deportación externos", real:true},
+{texto:"Europa refuerza controles fronterizos", real:true},
+{texto:"La UE negocia normas de asilo", real:true},
+{texto:"Europa busca equilibrio migratorio", real:true},
+{texto:"La UE aumenta financiación migratoria", real:true},
+{texto:"Bruselas impulsa cooperación exterior", real:true},
+{texto:"Europa refuerza integración migrante", real:true},
+{texto:"La UE debate cuotas de reparto", real:true},
+{texto:"Europa mejora control fronterizo", real:true},
+{texto:"La UE impulsa acuerdos exteriores", real:true},
+{texto:"Bruselas revisa Schengen", real:true},
+{texto:"Europa afronta aumento migratorio", real:true},
+{texto:"La UE refuerza vigilancia Mediterráneo", real:true},
+{texto:"Europa impulsa políticas comunes", real:true},
+{texto:"La UE revisa acogida", real:true},
+{texto:"Bruselas busca soluciones migratorias", real:true},
+{texto:"Europa coordina respuestas migratorias", real:true},
+{texto:"La UE elimina todas las fronteras", real:false},
+{texto:"Europa obliga a aceptar todos los migrantes", real:false},
+{texto:"La UE prohíbe entrada total", real:false},
+{texto:"Europa elimina controles migratorios", real:false},
+{texto:"La UE cierra fronteras permanentemente", real:false},
+{texto:"Europa expulsa todos los migrantes", real:false},
+{texto:"La UE elimina sistema de asilo", real:false},
+{texto:"Europa obliga migración interna", real:false},
+{texto:"La UE prohíbe refugiados", real:false},
+{texto:"Europa elimina visas", real:false},
+{texto:"La UE impone migración obligatoria", real:false},
+{texto:"Europa bloquea inmigración total", real:false},
+{texto:"La UE elimina derechos migrantes", real:false},
+{texto:"Europa deporta automáticamente", real:false},
+{texto:"La UE elimina ciudadanía extranjera", real:false},
+{texto:"Europa prohíbe residencia", real:false},
+{texto:"La UE elimina permisos trabajo", real:false},
+{texto:"Europa controla movilidad total", real:false},
+{texto:"La UE elimina libre circulación", real:false},
+{texto:"Europa bloquea entrada total", real:false},
+{texto:"La UE elimina fronteras internas", real:false},
+{texto:"Europa prohíbe entrada exterior", real:false},
+{texto:"La UE elimina migración legal", real:false},
+{texto:"Europa impone cuotas obligatorias extremas", real:false},
+{texto:"La UE elimina protección refugiados", real:false}
+],
+politica: [
+{texto:"El Parlamento Europeo pide ley común sobre consentimiento", real:true},
+{texto:"La Comisión Europea estudia crear célula de inteligencia", real:true},
+{texto:"La UE refuerza igualdad de género", real:true},
+{texto:"Europa debate estrategias de seguridad", real:true},
+{texto:"La UE impulsa cooperación entre países", real:true},
+{texto:"Bruselas trabaja en políticas económicas", real:true},
+{texto:"La UE refuerza gobernanza institucional", real:true},
+{texto:"Europa impulsa reformas legislativas", real:true},
+{texto:"La UE mejora transparencia institucional", real:true},
+{texto:"Bruselas promueve coordinación política", real:true},
+{texto:"La UE aprueba presupuestos", real:true},
+{texto:"Europa refuerza cooperación internacional", real:true},
+{texto:"La UE impulsa reformas defensa", real:true},
+{texto:"Bruselas analiza amenazas globales", real:true},
+{texto:"Europa mejora mecanismos decisión", real:true},
+{texto:"La UE refuerza relaciones exteriores", real:true},
+{texto:"Bruselas impulsa políticas comunes", real:true},
+{texto:"Europa debate cambios legislativos", real:true},
+{texto:"La UE fortalece democracia", real:true},
+{texto:"Bruselas impulsa acuerdos", real:true},
+{texto:"Europa mejora coordinación política", real:true},
+{texto:"La UE desarrolla estrategias", real:true},
+{texto:"Bruselas refuerza políticas comunitarias", real:true},
+{texto:"Europa impulsa estabilidad", real:true},
+{texto:"La UE mejora gestión institucional", real:true},
+{texto:"La UE elimina elecciones", real:false},
+{texto:"Europa impone dictadura común", real:false},
+{texto:"La UE elimina parlamentos nacionales", real:false},
+{texto:"Europa controla gobiernos", real:false},
+{texto:"La UE prohíbe partidos políticos", real:false},
+{texto:"Europa elimina democracia", real:false},
+{texto:"La UE controla voto ciudadano", real:false},
+{texto:"Europa elimina constituciones", real:false},
+{texto:"La UE impone presidente único", real:false},
+{texto:"Europa elimina elecciones locales", real:false},
+{texto:"La UE controla leyes nacionales", real:false},
+{texto:"Europa elimina soberanía", real:false},
+{texto:"La UE prohíbe protestas", real:false},
+{texto:"Europa elimina libertad política", real:false},
+{texto:"La UE impone leyes únicas obligatorias", real:false},
+{texto:"Europa elimina parlamento europeo", real:false},
+{texto:"La UE controla medios políticos", real:false},
+{texto:"Europa elimina elecciones regionales", real:false},
+{texto:"La UE impone gobierno único", real:false},
+{texto:"Europa elimina partidos regionales", real:false},
+{texto:"La UE controla decisiones políticas", real:false},
+{texto:"Europa elimina gobiernos locales", real:false},
+{texto:"La UE impone control total político", real:false},
+{texto:"Europa elimina voto libre", real:false},
+{texto:"La UE controla toda política nacional", real:false}
+]
+};
+
+// ── State ──
+let preguntas=[], index=0, score=0, timer=null, timeLeft=10;
+let currentTopic=null, answered=false, currentDiff=null;
+const TOTAL=8;
+
+const DIFFICULTIES = {
+  easy:   { time: 15, label: 'Fácil',     emoji: '🟢', tickAt: 5 },
+  medium: { time: 10, label: 'Normal',    emoji: '🟠', tickAt: 3 },
+  hard:   { time: 5,  label: 'Difícil',   emoji: '🔴', tickAt: 2 },
+  insane: { time: 3,  label: 'Imposible', emoji: '💀', tickAt: 1 },
+};
+
+const $ = id => document.getElementById(id);
+
+// ── Screens ──
+function showOnly(id) {
+  ['introScreen','diffScreen','menuScreen','gameScreen','endScreen'].forEach(s => {
+    const el = $(s);
+    el.style.display = 'none';
+    el.classList.remove('active');
+  });
+  const target = $(id);
+  target.style.display = 'block';
+  if (id === 'gameScreen' || id === 'endScreen') target.classList.add('active');
+}
+
+function showDiff() {
+  playStart();
+  showOnly('diffScreen');
+}
+
+function selectDiff(diff) {
+  currentDiff = diff;
+  const d = DIFFICULTIES[diff];
+  // update HUD badge
+  $('diffLabel').textContent = d.emoji + ' ' + d.label;
+  $('diffBadge').style.display = 'block';
+  showMenu();
+}
+
+function showMenu() {
+  showOnly('menuScreen');
+}
+
+function goMenu() {
+  clearInterval(timer);
+  showOnly('diffScreen');
+}
+
+// ── Game logic ──
+function mezclar(a) { return [...a].sort(() => Math.random() - 0.5); }
+
+function startGame(tema) {
+  currentTopic = tema;
+  preguntas = mezclar(data[tema]).slice(0, TOTAL);
+  index = 0; score = 0;
+  $('score').textContent = 0;
+  document.querySelector('.hud').style.opacity = '1';
+  $('timerBar').style.display = 'block';
+  showOnly('gameScreen');
+  playStart();
+  cargar();
+}
+
+function restartSameTopic() {
+  if (currentTopic) startGame(currentTopic);
+}
+
+function cargar() {
+  answered = false;
+  $('trueBtn').classList.remove('disabled');
+  $('falseBtn').classList.remove('disabled');
+  $('qNum').textContent = index + 1;
+
+  const newsEl = $('newsText');
+  newsEl.style.opacity = '0';
+  newsEl.style.transform = 'translateY(10px)';
+  newsEl.textContent = preguntas[index].texto;
+  requestAnimationFrame(() => {
+    newsEl.style.transition = 'opacity .3s ease, transform .3s ease';
+    newsEl.style.opacity = '1';
+    newsEl.style.transform = 'translateY(0)';
+  });
+
+  resetTimer();
+}
+
+function resetTimer() {
+  clearInterval(timer);
+  const d = DIFFICULTIES[currentDiff || 'medium'];
+  timeLeft = d.time;
+  updateTimerUI();
+  timer = setInterval(() => {
+    timeLeft--;
+    updateTimerUI();
+    if (timeLeft <= d.tickAt && timeLeft > 0) playTick();
+    if (timeLeft <= 0) {
+      clearInterval(timer);
+      playTimeout();
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const d = DIFFICULTIES[currentDiff || 'medium'];
+  $('time').textContent = timeLeft;
+  const fill = $('timerFill');
+  const pct = (timeLeft / d.time) * 100;
+  fill.style.width = pct + '%';
+  const urgent = timeLeft <= d.tickAt;
+  const warn   = timeLeft <= d.time * 0.5;
+  fill.style.background = urgent ? 'var(--red)' : warn ? '#ffa500' : 'var(--eu-yellow)';
+}
+
+function handleTimeout() {
+  if (answered) return;
+  answered = true;
+  $('trueBtn').classList.add('disabled');
+  $('falseBtn').classList.add('disabled');
+  flashScreen('red');
+  showFeedback('⏰');
+  setTimeout(() => nextQuestion(), 900);
+}
+
+function answer(choice) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timer);
+  $('trueBtn').classList.add('disabled');
+  $('falseBtn').classList.add('disabled');
+
+  const correct = choice === preguntas[index].real;
+  if (correct) {
+    score++;
+    $('score').textContent = score;
+    playCorrect();
+    flashScreen('green');
+    showFeedback('✅');
+  } else {
+    playWrong();
+    flashScreen('red');
+    showFeedback('❌');
+    $('gameScreen').classList.add('shake');
+    setTimeout(() => $('gameScreen').classList.remove('shake'), 400);
+  }
+
+  setTimeout(() => nextQuestion(), 800);
+}
+
+function nextQuestion() {
+  index++;
+  if (index >= TOTAL) { endGame(); return; }
+  cargar();
+}
+
+function flashScreen(color) {
+  const el = $('flashOverlay');
+  el.className = '';
+  void el.offsetWidth;
+  el.className = color === 'green' ? 'flash-green' : 'flash-red';
+  setTimeout(() => { el.className = ''; }, 400);
+}
+
+function showFeedback(icon) {
+  const el = $('feedbackOverlay');
+  $('feedbackIcon').textContent = icon;
+  el.className = 'feedback-overlay';
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(() => { el.classList.remove('show'); }, 500);
+}
+
+function endGame() {
+  clearInterval(timer);
+  playGameOver(score);
+
+  const d = DIFFICULTIES[currentDiff || 'medium'];
+  $('finalScore').textContent = score;
+  $('finalDiff').textContent = d.emoji + ' ' + d.label;
+
+  const msgs = {
+    8: '🏆 ¡Perfecto! ¡Eres un experto en noticias europeas!',
+    7: '⭐ ¡Excelente! Casi perfecto.',
+    6: '👏 ¡Muy bien! Tienes buen ojo.',
+    5: '👍 Bien, pero puedes mejorar.',
+    4: '😐 Más o menos. ¡Sigue practicando!',
+    3: '😅 Las fake news te han engañado.',
+    2: '😬 Las noticias falsas ganan esta vez.',
+    1: '😱 ¡Cuidado con la desinformación!',
+    0: '🤔 ¡A practicar se ha dicho!'
+  };
+  $('scoreMsg').textContent = msgs[score] || msgs[0];
+  showOnly('endScreen');
+}
+
+// ── Init ──
+showOnly('introScreen');
+$('timerBar').style.display = 'none';
+document.querySelector('.hud').style.opacity = '0';
+document.querySelector('.hud').style.transition = 'opacity .4s';
+</script>
+</body>
+</html>
